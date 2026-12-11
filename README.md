@@ -1,0 +1,143 @@
+# Customer Success Dashboard · SaaS B2B
+
+Dashboard interativa de **Customer Success** feita em **Python, Streamlit e Plotly**. Ela acompanha a saúde de uma carteira de **100 clientes** de uma plataforma SaaS B2B para agências de turismo ao longo de 2026.
+
+> ⚠️ **Todos os dados são simulados.** Empresas, CSMs, notas e valores são fictícios e foram gerados por um script com *seed* fixa. Nenhum dado real de cliente ou empresa foi usado.
+
+![Visão executiva](assets/01_visao_executiva.png)
+
+## Por que este projeto
+
+Trabalhei como Analista de Customer Success numa plataforma SaaS B2B, cuidando de onboarding, suporte e retenção. Lá ajudei a implantar e monitorar NPS, CSAT, CES, Health Score e taxa de ativação. Este projeto recria esse tipo de painel do zero, com os indicadores que um time de CS usa no dia a dia para:
+
+- ver a saúde da carteira e **agir antes do churn**;
+- acompanhar receita recorrente, **retenção (NRR/GRR)** e expansão;
+- medir **ativação, adoção e uso** do produto;
+- ouvir a **voz do cliente** (NPS, CSAT, CES e SLA de suporte);
+- gerar uma **lista priorizada de contas**, cada uma com a próxima ação recomendada.
+
+## O que tem na dashboard
+
+| Aba | Indicadores e gráficos |
+|---|---|
+| **Visão executiva** | MRR e ARR, NRR, GRR, churn mensal de clientes, MRR em risco, NPS, CSAT, CES, Health Score médio, movimentação do MRR (novo, expansão, contração e churn) |
+| **Health Score** | Distribuição por faixa, média de cada componente, evolução mensal das faixas, matriz Health × MRR, mapa de calor por CSM e segmento |
+| **Retenção & receita** | NRR e GRR mensais, motivos de churn, churn por segmento, MRR de expansão (upgrade e usuários adicionais) |
+| **Ativação & uso** | Taxa de ativação em 14 dias, Time to First Value, usuários ativos sobre contratados, adoção de funcionalidades, reservas criadas |
+| **Voz do cliente** | NPS por trimestre (promotores, neutros e detratores), temas dos comentários, CSAT e CES por canal, % de chamados dentro do SLA |
+| **Carteira & ações** | Contas por nível de risco, tabela priorizada com ponto fraco e playbook recomendado, oportunidades de upsell e cross-sell, exportação em CSV |
+
+Na barra lateral dá para filtrar por **segmento**, **CSM**, **modelo de atendimento** (Low-Touch ou Mid-Touch) e **tipo de contrato**.
+
+<details>
+<summary>Ver mais telas</summary>
+
+![Health Score](assets/02_health_score.png)
+![Retenção e receita](assets/03_retencao_receita.png)
+![Ativação e uso](assets/04_ativacao_uso.png)
+![Voz do cliente](assets/05_voz_do_cliente.png)
+![Carteira e ações](assets/06_carteira_acoes.png)
+
+</details>
+
+## Definições dos indicadores
+
+| Indicador | Como é calculado |
+|---|---|
+| **Churn rate (clientes)** | Clientes que cancelaram no mês ÷ clientes ativos no início do mês |
+| **Revenue churn** | MRR perdido com cancelamentos ÷ MRR do início do mês |
+| **NRR** (Net Revenue Retention) | MRR atual da coorte de jan/2026, já com expansões, contrações e churn, ÷ MRR dessa coorte em jan/2026 |
+| **GRR** (Gross Revenue Retention) | Mesma conta do NRR, mas sem contar expansões (teto de 100%) |
+| **NPS** | % promotores (9 e 10) − % detratores (0 a 6) |
+| **CSAT** | % de avaliações 4 ou 5 numa escala de 1 a 5 |
+| **CES** | Média da escala de 1 a 7 para "foi fácil resolver?" (quanto maior, menos esforço) |
+| **Taxa de ativação** | % de novos clientes que chegaram ao primeiro valor (primeira reserva emitida) em até 14 dias |
+| **TTFV** | Dias entre a assinatura e o primeiro valor percebido |
+| **SLA** | % de chamados com primeira resposta no prazo (Alta 1h, Média 4h, Baixa 8h) |
+
+### Health Score (0 a 100)
+
+É uma média ponderada de seis componentes, cada um normalizado de 0 a 100:
+
+| Componente | Peso | Fonte |
+|---|---|---|
+| Uso | 30% | Usuários ativos ÷ licenças contratadas |
+| Adoção | 20% | Funcionalidades adotadas (de 8) |
+| NPS | 15% | Última nota do cliente |
+| Suporte | 15% | CSAT médio dos últimos 3 meses, com penalidade por excesso de chamados |
+| Financeiro | 10% | Dias de atraso no pagamento |
+| Relacionamento | 10% | Dias desde o último contato com o CS |
+
+**Faixas:** Saudável ≥ 70 · Atenção de 50 a 69 · Crítico < 50
+
+**Risco de churn**
+- **Alto:** health abaixo de 50, ou abaixo de 60 com renovação anual nos próximos 90 dias ou queda de 10+ pontos em 3 meses.
+- **Médio:** health abaixo de 70, queda de 10+ pontos ou último NPS de detrator.
+- **Baixo:** os demais casos.
+
+A **próxima ação** de cada conta é escolhida pelo componente mais fraco do Health Score. Por exemplo, se o problema é uso baixo, a ação sugerida é uma sessão de reativação e treinamento com os usuários inativos.
+
+## Base de dados simulada
+
+O arquivo [`data/base_customer_success.xlsx`](data/base_customer_success.xlsx) é gerado por [`src/gerar_dados.py`](src/gerar_dados.py) e tem estas abas:
+
+| Aba | Conteúdo |
+|---|---|
+| `leia_me` | Dicionário das abas e das regras de cálculo |
+| `clientes` | Uma linha por cliente: cadastro, plano, CSM, MRR, Health Score e componentes, risco, renovação |
+| `mrr_mensal` | Movimentação de receita por cliente e mês |
+| `uso_health_mensal` | Uso do produto e Health Score mensal |
+| `nps` | Respostas de NPS com nota, categoria e tema |
+| `tickets` | Chamados com canal, categoria, SLA, CSAT e CES |
+
+A simulação conta uma história plausível. A empresa começa 2026 com cerca de 50 clientes e cresce ao longo do ano. Com um programa de CS (onboarding mais rápido e playbooks de risco), o churn mensal cai de cerca de 4% no 1º trimestre para menos de 1% no 4º. Algumas contas pioram no 2º semestre, e são elas que aparecem na lista de risco. Contas com saúde baixa têm mais chance de cancelar, de reduzir licenças e de dar notas baixas, então os indicadores conversam entre si.
+
+## Como rodar
+
+```bash
+git clone https://github.com/lessadevb/Dashboard-Customer-Sucess.git
+cd Dashboard-Customer-Sucess
+
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+source .venv/bin/activate
+
+pip install -r requirements.txt
+
+# (opcional) gerar a base de novo
+python src/gerar_dados.py
+
+streamlit run app.py
+```
+
+A dashboard abre em `http://localhost:8501`.
+
+Para rodar os testes dos cálculos:
+
+```bash
+pip install pytest
+python -m pytest -q
+```
+
+## Estrutura
+
+```
+├── app.py                  # dashboard (Streamlit)
+├── src/
+│   ├── gerar_dados.py      # gera a base simulada em Excel
+│   ├── metricas.py         # cálculo dos KPIs (NRR, GRR, NPS, CSAT, CES...)
+│   └── tema.py             # paleta e estilo dos gráficos
+├── data/base_customer_success.xlsx
+├── tests/test_metricas.py
+├── assets/                 # imagens do README
+└── .streamlit/config.toml  # tema visual
+```
+
+## Tecnologias
+
+Python · pandas · NumPy · Streamlit · Plotly · openpyxl · pytest
+
+## Autor
+
+**Bernardo Lessa Luz**, Customer Success · Onboarding, Implantação e Retenção em SaaS B2B
+[LinkedIn](https://www.linkedin.com/in/bernardo-lessa-luz)
