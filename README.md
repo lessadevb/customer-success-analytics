@@ -1,5 +1,9 @@
 # Customer Success Dashboard · SaaS B2B
 
+[![Abrir no Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://customer-success-analyticsgit-chdsuuu5dh3saywmrqq6gv.streamlit.app/)
+
+**🔗 Veja a dashboard ao vivo: [customer-success-analyticsgit-chdsuuu5dh3saywmrqq6gv.streamlit.app](https://customer-success-analyticsgit-chdsuuu5dh3saywmrqq6gv.streamlit.app/)**
+
 Dashboard interativa de **Customer Success** feita em **Python, Streamlit, Plotly e Apache ECharts** (via [streamlit-echarts](https://github.com/andfanilo/streamlit-echarts)). Ela acompanha a saúde de uma carteira de **100 clientes** de uma plataforma SaaS B2B para agências de turismo ao longo de 2026.
 
 > ⚠️ **Todos os dados são simulados.** Empresas, CSMs, notas e valores são fictícios e foram gerados por um script com *seed* fixa. Nenhum dado real de cliente ou empresa foi usado.
@@ -93,6 +97,8 @@ O arquivo [`data/base_customer_success.xlsx`](data/base_customer_success.xlsx) �
 A simulação conta uma história plausível. A empresa começa 2026 com cerca de 50 clientes e cresce ao longo do ano. Com um programa de CS (onboarding mais rápido e playbooks de risco), o churn mensal cai de cerca de 4% no 1º trimestre para menos de 1% no 4º. Algumas contas pioram no 2º semestre, e são elas que aparecem na lista de risco. Contas com saúde baixa têm mais chance de cancelar, de reduzir licenças e de dar notas baixas, então os indicadores conversam entre si.
 
 ## Como rodar
+
+A versão online está no [Streamlit Community Cloud](https://customer-success-analyticsgit-chdsuuu5dh3saywmrqq6gv.streamlit.app/). Para rodar na sua máquina:
 
 ```bash
 git clone https://github.com/lessadevb/customer-success-analytics.git
