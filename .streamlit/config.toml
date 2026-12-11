@@ -1,10 +1,18 @@
+# Dois temas: o visitante escolhe no menu ⋮ (System, Light ou Dark).
 [theme]
-base = "light"
+font = "sans serif"
+
+[theme.light]
 primaryColor = "#257de0"
 backgroundColor = "#f7f8fa"
 secondaryBackgroundColor = "#ffffff"
 textColor = "#191919"
-font = "sans serif"
+
+[theme.dark]
+primaryColor = "#338ced"
+backgroundColor = "#111418"
+secondaryBackgroundColor = "#1b1f26"
+textColor = "#efefef"
 
 [server]
 headless = true

@@ -33,6 +33,10 @@ Trabalhei como Analista de Customer Success numa plataforma SaaS B2B, cuidando d
 
 Na barra lateral dá para filtrar por **segmento**, **CSM**, **modelo de atendimento** (Low-Touch ou Mid-Touch) e **tipo de contrato**.
 
+### Modo claro e escuro 🌗
+
+A dashboard tem tema claro e escuro. Para trocar, abra o menu **⋮** no canto superior direito e escolha **Light**, **Dark** ou **System** (que segue o tema do seu computador). Todos os gráficos, tanto os do Plotly quanto os do ECharts, mudam de cor na hora.
+
 <details>
 <summary>Ver mais telas</summary>
 
@@ -41,6 +45,7 @@ Na barra lateral dá para filtrar por **segmento**, **CSM**, **modelo de atendim
 ![Ativação e uso](assets/04_ativacao_uso.png)
 ![Voz do cliente](assets/05_voz_do_cliente.png)
 ![Carteira e ações](assets/06_carteira_acoes.png)
+![Modo escuro](assets/07_modo_escuro.png)
 
 </details>
 
@@ -137,7 +142,7 @@ python -m pytest -q
 ├── data/base_customer_success.xlsx
 ├── tests/test_metricas.py
 ├── assets/                 # imagens do README
-└── .streamlit/config.toml  # tema visual
+└── .streamlit/config.toml  # temas claro e escuro
 ```
 
 ## Tecnologias

@@ -17,8 +17,8 @@ from streamlit_echarts import st_echarts as _st_echarts
 
 from src import graficos_echarts as ge
 from src import metricas as m
-from src.tema import (AMARELO, AZUL, CINZA, LARANJA, NPS_CORES, RISCO, STATUS, TINTA, TINTA_2, VERDE_AGUA,
-                      VERMELHO, estilo, mes_curto)
+from src.tema import (AZUL, CINZA, ESCALA_SEQ, GRADE, LARANJA, NPS_CORES, RISCO, STATUS, TEXTO_NEUTRO,
+                      VERDE_AGUA, VERMELHO, estilo, mes_curto)
 
 st.set_page_config(page_title="Customer Success | Dashboard", page_icon="📈", layout="wide")
 
@@ -27,8 +27,8 @@ st.markdown(
     <style>
       .block-container {padding-top: 1.6rem; padding-bottom: 2rem;}
       [data-testid="stMetricValue"] {font-size: 1.65rem;}
-      [data-testid="stMetricLabel"] p {font-size: 0.85rem; color: #666;}
-      .aviso {font-size: 0.8rem; color: #666;}
+      [data-testid="stMetricLabel"] p {font-size: 0.85rem; opacity: 0.75;}
+      .aviso {font-size: 0.8rem; opacity: 0.75;}
       h3 {margin-top: 0.2rem;}
     </style>
     """,
@@ -58,6 +58,12 @@ with st.sidebar:
     contratos = st.multiselect("Tipo de contrato", sorted(clientes_all["tipo_contrato"].unique()),
                                placeholder="Todos")
     st.divider()
+    st.markdown(
+        "<p class='aviso'>🌗 <b>Modo claro ou escuro:</b> "
+        "abra o menu <b>⋮</b> no canto superior direito e escolha <b>Light</b>, <b>Dark</b> ou "
+        "<b>System</b> (segue o seu sistema).</p>",
+        unsafe_allow_html=True,
+    )
     st.markdown(
         "<p class='aviso'>⚠️ <b>Dados 100% simulados</b> para fins de portfólio. "
         "Empresas, pessoas e números são fictícios.</p>"
@@ -194,7 +200,7 @@ with aba_exec:
             for nome, coluna, cor, sinal in [("Novo", "novo", AZUL, 1), ("Expansão", "expansao", VERDE_AGUA, 1),
                                              ("Contração", "contracao", LARANJA, -1), ("Churn", "churn", VERMELHO, -1)]:
                 fig.add_bar(x=mov["mes_txt"], y=mov[coluna] * sinal, name=nome, marker_color=cor,
-                            marker_line=dict(color="white", width=1),
+                            marker_line_width=0,
                             hovertemplate=f"<b>%{{x}}</b><br>{nome}: R$ %{{customdata:,.0f}}<extra></extra>",
                             customdata=mov[coluna])
             fig.update_layout(barmode="relative")
@@ -211,7 +217,7 @@ with aba_exec:
             media_q1 = churn_q1
             fig.add_hline(y=media_q1, line=dict(color=CINZA, dash="dot", width=1.5),
                           annotation_text=f"média Q1: {fmt_pct(media_q1)}", annotation_position="top right",
-                          annotation_font_color=TINTA_2)
+                          annotation_font_color=TEXTO_NEUTRO)
             fig.update_yaxes(ticksuffix="%", rangemode="tozero")
             st.plotly_chart(estilo(fig, 330, legenda=False), width="stretch")
 
@@ -221,7 +227,7 @@ with aba_exec:
             st.markdown("**MRR e base ativa**")
             fig = go.Figure()
             fig.add_scatter(x=mov["mes_txt"], y=mov["mrr"], mode="lines+markers", line=dict(color=AZUL, width=2.5),
-                            marker=dict(size=7), fill="tozeroy", fillcolor="rgba(37,125,224,0.08)", name="MRR",
+                            marker=dict(size=7), fill="tozeroy", fillcolor="rgba(37,125,224,0.12)", name="MRR",
                             customdata=mov["clientes_fim"],
                             hovertemplate="<b>%{x}</b><br>MRR: R$ %{y:,.0f}<br>Clientes ativos: "
                                           "%{customdata:.0f}<extra></extra>")
@@ -259,7 +265,7 @@ with aba_health:
             fig = px.histogram(ativos, x="health_score", color="faixa_health", nbins=20,
                                color_discrete_map=STATUS, category_orders={"faixa_health": list(STATUS)},
                                labels={"health_score": "Health Score", "faixa_health": "Faixa"})
-            fig.update_traces(marker_line=dict(color="white", width=1),
+            fig.update_traces(marker_line_width=0,
                               hovertemplate="Health %{x}<br>%{y} contas<extra></extra>")
             fig.add_vline(x=50, line=dict(color=CINZA, dash="dot", width=1))
             fig.add_vline(x=70, line=dict(color=CINZA, dash="dot", width=1))
@@ -288,7 +294,7 @@ with aba_health:
             for faixa in ["Crítico", "Atenção", "Saudável"]:
                 if faixa in ev:
                     fig.add_bar(x=mes_curto(ev.index), y=ev[faixa], name=faixa, marker_color=STATUS[faixa],
-                                marker_line=dict(color="white", width=1),
+                                marker_line_width=0,
                                 hovertemplate=f"<b>%{{x}}</b><br>{faixa}: %{{y:.0f}}%<extra></extra>")
             fig.update_layout(barmode="stack")
             fig.update_yaxes(ticksuffix="%", range=[0, 100])
@@ -300,20 +306,20 @@ with aba_health:
                              category_orders={"risco_churn": ["Baixo", "Médio", "Alto"]},
                              custom_data=["cliente", "plano_atual", "csm_responsavel"],
                              labels={"risco_churn": "Risco"})
-            fig.update_traces(marker=dict(size=10, line=dict(color="white", width=1.5), opacity=0.9),
+            fig.update_traces(marker=dict(size=10, line=dict(color="rgba(128,128,128,0.5)", width=1), opacity=0.9),
                               hovertemplate="<b>%{customdata[0]}</b><br>Health: %{x:.0f} · MRR: R$ %{y:,.0f}"
                                             "<br>%{customdata[1]} · CSM %{customdata[2]}<extra></extra>")
             fig.add_vline(x=50, line=dict(color=CINZA, dash="dot", width=1))
             fig.add_vline(x=70, line=dict(color=CINZA, dash="dot", width=1))
             fig.update_yaxes(tickprefix="R$ ")
-            fig.update_xaxes(title="Health Score", showgrid=True, gridcolor="#f0f0f0")
+            fig.update_xaxes(title="Health Score", showgrid=True, gridcolor=GRADE)
             st.plotly_chart(estilo(fig, 320), width="stretch")
 
     with st.container(border=True):
         st.markdown("**Health Score médio por CSM e segmento**")
         piv = ativos.pivot_table(index="csm_responsavel", columns="segmento", values="health_score", aggfunc="mean")
         fig = px.imshow(piv.round(1), text_auto=".0f", aspect="auto", zmin=40, zmax=90,
-                        color_continuous_scale=["#cce3fd", "#6aabf1", "#2370cd", "#0e3d7e"])
+                        color_continuous_scale=ESCALA_SEQ)
         fig.update_traces(hovertemplate="%{y} · %{x}<br>Health médio: %{z:.1f}<extra></extra>")
         fig.update_layout(coloraxis_colorbar=dict(title=None, thickness=10))
         fig.update_xaxes(side="top")
@@ -358,7 +364,7 @@ with aba_ret:
             mot = churned.groupby("motivo_churn").agg(contas=("cliente_id", "size"), mrr=("mrr_perdido", "sum"))
             mot = mot.sort_values("contas")
             fig = go.Figure(go.Bar(x=mot["contas"], y=mot.index, orientation="h", marker_color=VERMELHO,
-                                   text=mot["contas"], textposition="outside", textfont=dict(color=TINTA),
+                                   text=mot["contas"], textposition="outside",
                                    customdata=mot["mrr"],
                                    hovertemplate="%{y}<br>%{x} contas · R$ %{customdata:,.0f} de MRR<extra></extra>"))
             fig.update_xaxes(visible=False, range=[0, max(mot["contas"].max(), 1) * 1.25])
@@ -375,7 +381,7 @@ with aba_ret:
             seg["taxa"] = seg["churn"] / seg["total"] * 100
             fig = go.Figure(go.Bar(x=seg.index, y=seg["taxa"], marker_color=VERMELHO, width=0.5,
                                    text=[fmt_pct(v, 0) for v in seg["taxa"]], textposition="outside",
-                                   textfont=dict(color=TINTA), customdata=np.stack([seg["churn"], seg["total"]], 1),
+                                   customdata=np.stack([seg["churn"], seg["total"]], 1),
                                    hovertemplate="%{x}<br>%{customdata[0]} de %{customdata[1]} clientes"
                                                  "<extra></extra>"))
             fig.update_yaxes(ticksuffix="%", range=[0, max(seg["taxa"].max(), 1) * 1.3])
@@ -389,7 +395,7 @@ with aba_ret:
             for nome, cor in [("Upgrade de plano", AZUL), ("Expansão (usuários)", VERDE_AGUA)]:
                 if nome in exp:
                     fig.add_bar(x=mes_curto(exp.index), y=exp[nome], name=nome, marker_color=cor,
-                                marker_line=dict(color="white", width=1),
+                                marker_line_width=0,
                                 hovertemplate=f"<b>%{{x}}</b><br>{nome}: R$ %{{y:,.0f}}<extra></extra>")
             fig.update_layout(barmode="stack")
             fig.update_yaxes(tickprefix="R$ ")
@@ -431,7 +437,7 @@ with aba_adocao:
             for _, r in co.iterrows():
                 fig.add_annotation(x=r["coorte"], y=r["ttfv"], yshift=18, showarrow=False,
                                    text=f"<b>{r['ttfv']:.0f} dias</b><br>{r['ativ'] * 100:.0f}% ativados em 14d",
-                                   font=dict(color=TINTA, size=12))
+                                   font=dict(size=12))
             fig.update_yaxes(ticksuffix=" d", range=[0, max(co["ttfv"].max(), 1) * 1.4])
             st.plotly_chart(estilo(fig, 300, legenda=False), width="stretch")
     with col2:
@@ -495,13 +501,13 @@ with aba_voc:
             fig = go.Figure()
             for nome, col in [("Detratores", "detratores"), ("Neutros", "neutros"), ("Promotores", "promotores")]:
                 fig.add_bar(x=nps_q["trimestre"], y=nps_q[col], name=nome, marker_color=NPS_CORES[nome],
-                            marker_line=dict(color="white", width=1),
+                            marker_line_width=0,
                             hovertemplate=f"<b>%{{x}}</b><br>{nome}: %{{y:.0f}}%<extra></extra>")
             fig.update_layout(barmode="stack")
             fig.update_yaxes(ticksuffix="%", range=[0, 112])
             for _, r in nps_q.iterrows():
                 fig.add_annotation(x=r["trimestre"], y=106, text=f"<b>NPS {r['nps']:.0f}</b>", showarrow=False,
-                                   font=dict(color=TINTA, size=12))
+                                   font=dict(size=12))
             st.plotly_chart(estilo(fig, 320), width="stretch")
     with col2:
         with st.container(border=True):
@@ -512,7 +518,7 @@ with aba_voc:
             for cat, nome in [("Detrator", "Detratores"), ("Neutro", "Neutros"), ("Promotor", "Promotores")]:
                 t = temas[temas["categoria"] == cat].set_index("tema_principal").reindex(ordem)["n"].fillna(0)
                 fig.add_bar(y=ordem, x=t.values, name=nome, orientation="h", marker_color=NPS_CORES[nome],
-                            marker_line=dict(color="white", width=1),
+                            marker_line_width=0,
                             hovertemplate=f"%{{y}}<br>{nome}: %{{x:.0f}} menções<extra></extra>")
             fig.update_layout(barmode="stack")
             fig.update_yaxes(showgrid=False)
@@ -543,11 +549,11 @@ with aba_voc:
             fig.add_scatter(x=sup_q["trimestre"], y=sup_q["sla"], name="Dentro do SLA", mode="lines+markers+text",
                             line=dict(color=AZUL, width=2.5), marker=dict(size=8),
                             text=[fmt_pct(v, 0) for v in sup_q["sla"]], textposition="top center",
-                            textfont=dict(color=TINTA_2), hovertemplate="%{x}: %{y:.1f}% no SLA<extra></extra>")
+                            hovertemplate="%{x}: %{y:.1f}% no SLA<extra></extra>")
             fig.add_scatter(x=sup_q["trimestre"], y=sup_q["csat"], name="CSAT", mode="lines+markers+text",
                             line=dict(color=LARANJA, width=2.5), marker=dict(size=8),
                             text=[fmt_pct(v, 0) for v in sup_q["csat"]], textposition="bottom center",
-                            textfont=dict(color=TINTA_2), hovertemplate="%{x}: CSAT %{y:.1f}%<extra></extra>")
+                            hovertemplate="%{x}: CSAT %{y:.1f}%<extra></extra>")
             fig.update_yaxes(ticksuffix="%", range=[50, 105])
             st.plotly_chart(estilo(fig, 300), width="stretch")
             st.caption("Volume de chamados por trimestre: " +
