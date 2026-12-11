@@ -95,8 +95,8 @@ A simulação conta uma história plausível. A empresa começa 2026 com cerca d
 ## Como rodar
 
 ```bash
-git clone https://github.com/lessadevb/Dashboard-Customer-Sucess.git
-cd Dashboard-Customer-Sucess
+git clone https://github.com/lessadevb/customer-success-analytics.git
+cd customer-success-analytics
 
 python -m venv .venv
 # Windows: .venv\Scripts\activate
