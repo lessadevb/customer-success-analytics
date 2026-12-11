@@ -1,6 +1,6 @@
 # Customer Success Dashboard · SaaS B2B
 
-Dashboard interativa de **Customer Success** feita em **Python, Streamlit e Plotly**. Ela acompanha a saúde de uma carteira de **100 clientes** de uma plataforma SaaS B2B para agências de turismo ao longo de 2026.
+Dashboard interativa de **Customer Success** feita em **Python, Streamlit, Plotly e Apache ECharts** (via [streamlit-echarts](https://github.com/andfanilo/streamlit-echarts)). Ela acompanha a saúde de uma carteira de **100 clientes** de uma plataforma SaaS B2B para agências de turismo ao longo de 2026.
 
 > ⚠️ **Todos os dados são simulados.** Empresas, CSMs, notas e valores são fictícios e foram gerados por um script com *seed* fixa. Nenhum dado real de cliente ou empresa foi usado.
 
@@ -20,12 +20,12 @@ Trabalhei como Analista de Customer Success numa plataforma SaaS B2B, cuidando d
 
 | Aba | Indicadores e gráficos |
 |---|---|
-| **Visão executiva** | MRR e ARR, NRR, GRR, churn mensal de clientes, MRR em risco, NPS, CSAT, CES, Health Score médio, movimentação do MRR (novo, expansão, contração e churn) |
-| **Health Score** | Distribuição por faixa, média de cada componente, evolução mensal das faixas, matriz Health × MRR, mapa de calor por CSM e segmento |
-| **Retenção & receita** | NRR e GRR mensais, motivos de churn, churn por segmento, MRR de expansão (upgrade e usuários adicionais) |
-| **Ativação & uso** | Taxa de ativação em 14 dias, Time to First Value, usuários ativos sobre contratados, adoção de funcionalidades, reservas criadas |
-| **Voz do cliente** | NPS por trimestre (promotores, neutros e detratores), temas dos comentários, CSAT e CES por canal, % de chamados dentro do SLA |
-| **Carteira & ações** | Contas por nível de risco, tabela priorizada com ponto fraco e playbook recomendado, oportunidades de upsell e cross-sell, exportação em CSV |
+| **Visão executiva** | MRR e ARR, NRR, GRR, churn mensal de clientes, MRR em risco, NPS, CSAT, CES e Health Score médio (com minigráficos de tendência), movimentação do MRR, rosca das faixas de saúde |
+| **Health Score** | Distribuição por faixa, radar dos componentes (base × saudáveis × em risco), evolução mensal das faixas, matriz Health × MRR, mapa de calor por CSM e segmento |
+| **Retenção & receita** | Ponte do MRR de janeiro a dezembro (waterfall), NRR e GRR mensais, motivos de churn, churn por segmento, MRR de expansão (upgrade e usuários adicionais) |
+| **Ativação & uso** | Taxa de ativação em 14 dias, Time to First Value, funil da jornada do cliente (assinatura → onboarding → ativação → adoção → saudável), usuários ativos sobre contratados, reservas criadas |
+| **Voz do cliente** | Velocímetro do NPS, NPS por trimestre (promotores, neutros e detratores), temas dos comentários, CSAT e CES por canal, % de chamados dentro do SLA |
+| **Carteira & ações** | Mapa da carteira (treemap de MRR por conta, colorido pelo risco), contas por nível de risco, tabela priorizada com ponto fraco e playbook recomendado, oportunidades de upsell e cross-sell, exportação em CSV |
 
 Na barra lateral dá para filtrar por **segmento**, **CSM**, **modelo de atendimento** (Low-Touch ou Mid-Touch) e **tipo de contrato**.
 
@@ -126,6 +126,7 @@ python -m pytest -q
 ├── src/
 │   ├── gerar_dados.py      # gera a base simulada em Excel
 │   ├── metricas.py         # cálculo dos KPIs (NRR, GRR, NPS, CSAT, CES...)
+│   ├── graficos_echarts.py # rosca, radar, ponte do MRR, funil, velocímetro e treemap
 │   └── tema.py             # paleta e estilo dos gráficos
 ├── data/base_customer_success.xlsx
 ├── tests/test_metricas.py
@@ -135,7 +136,7 @@ python -m pytest -q
 
 ## Tecnologias
 
-Python · pandas · NumPy · Streamlit · Plotly · openpyxl · pytest
+Python · pandas · NumPy · Streamlit · Plotly · Apache ECharts (streamlit-echarts) · openpyxl · pytest
 
 ## Autor
 

@@ -35,3 +35,13 @@ def test_base_simulada_consistente():
     # todo cliente com churn tem data e motivo
     churn = clientes[clientes["status"] == "Churn"]
     assert churn["data_churn"].notna().all() and churn["motivo_churn"].notna().all()
+
+
+def test_ponte_mrr_fecha_a_conta():
+    from src import graficos_echarts as ge
+
+    op = ge.ponte_mrr(inicio=100, novo=30, expansao=10, contracao=5, churn=15, fim=120)
+    base, barras = op["series"][0]["data"], [d["value"] for d in op["series"][1]["data"]]
+    # o topo da última etapa variável (churn) chega exatamente no MRR final
+    assert base[4] == 120 and barras[4] == 15
+    assert barras[-1] == 120

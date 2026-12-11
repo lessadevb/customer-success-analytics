@@ -13,7 +13,9 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+from streamlit_echarts import st_echarts as _st_echarts
 
+from src import graficos_echarts as ge
 from src import metricas as m
 from src.tema import (AMARELO, AZUL, CINZA, LARANJA, NPS_CORES, RISCO, STATUS, TINTA, TINTA_2, VERDE_AGUA,
                       VERMELHO, estilo, mes_curto)
@@ -82,6 +84,11 @@ mov["mes_txt"] = mes_curto(mov["mes"])
 nrr, grr = m.nrr_grr_periodo(mrr)
 nps_q = m.nps_trimestral(nps_df)
 sup_q = m.suporte_trimestral(tickets)
+
+
+def st_echarts(opcoes: dict, **kwargs):
+    """ECharts com fundo transparente, para combinar com os cards."""
+    return _st_echarts({"backgroundColor": "transparent", **opcoes}, **kwargs)
 
 
 def fmt_brl(v: float) -> str:
@@ -223,15 +230,9 @@ with aba_exec:
     with col2:
         with st.container(border=True):
             st.markdown("**Contas ativas por faixa de Health Score**")
-            cont = ativos["faixa_health"].value_counts().reindex(["Saudável", "Atenção", "Crítico"]).fillna(0)
-            fig = go.Figure(go.Bar(
-                x=cont.values, y=cont.index, orientation="h", marker_color=[STATUS[k] for k in cont.index],
-                text=[f"{int(v)} ({v / max(cont.sum(), 1) * 100:.0f}%)" for v in cont.values],
-                textposition="outside", textfont=dict(color=TINTA),
-                hovertemplate="%{y}: %{x} contas<extra></extra>"))
-            fig.update_yaxes(autorange="reversed", showgrid=False)
-            fig.update_xaxes(visible=False, range=[0, cont.max() * 1.3])
-            st.plotly_chart(estilo(fig, 280, legenda=False), width="stretch")
+            cont = ativos["faixa_health"].value_counts()
+            mrr_faixa = ativos.groupby("faixa_health")["mrr"].sum()
+            st_echarts(ge.rosca_faixas(cont, mrr_faixa), height="262px", key="rosca_faixas")
 
 # ==========================================================================
 # 2. HEALTH SCORE
@@ -266,17 +267,16 @@ with aba_health:
             st.plotly_chart(estilo(fig, 320), width="stretch")
     with col2:
         with st.container(border=True):
-            st.markdown("**Média de cada componente (0-100)**")
-            comp = pd.DataFrame({
-                "componente": [f"{n} · {p}%" for n, p in COMPONENTES.values()],
-                "valor": [ativos[k].mean() for k in COMPONENTES],
-            }).sort_values("valor")
-            fig = go.Figure(go.Bar(x=comp["valor"], y=comp["componente"], orientation="h", marker_color=AZUL,
-                                   text=comp["valor"].round(0).astype(int), textposition="outside",
-                                   textfont=dict(color=TINTA), hovertemplate="%{y}: %{x:.1f}<extra></extra>"))
-            fig.update_xaxes(range=[0, 110], visible=False)
-            fig.update_yaxes(showgrid=False)
-            st.plotly_chart(estilo(fig, 320, legenda=False), width="stretch")
+            st.markdown("**Componentes do Health Score: base × contas saudáveis × contas em risco**")
+            nomes_radar = ["Uso", "Adoção", "NPS", "Suporte", "Financeiro", "Relacionamento"]
+            grupos = {"Média da base": [ativos[k].mean() for k in COMPONENTES]}
+            saudaveis = ativos[ativos["faixa_health"] == "Saudável"]
+            em_risco = ativos[ativos["risco_churn"].isin(["Alto", "Médio"])]
+            if len(saudaveis):
+                grupos["Contas saudáveis"] = [saudaveis[k].mean() for k in COMPONENTES]
+            if len(em_risco):
+                grupos["Risco alto ou médio"] = [em_risco[k].mean() for k in COMPONENTES]
+            st_echarts(ge.radar_componentes(grupos, nomes_radar), height="320px", key="radar_health")
 
     col1, col2 = st.columns([1, 1])
     with col1:
@@ -330,6 +330,12 @@ with aba_ret:
     c[2].metric("MRR de expansão no ano", fmt_brl(exp_mrr), border=True,
                 help="Upsell (upgrade de plano) + cross-sell de usuários adicionais.")
     c[3].metric("MRR perdido por churn no ano", fmt_brl(mov["churn"].sum()), border=True)
+
+    with st.container(border=True):
+        st.markdown("**Ponte do MRR: de janeiro a dezembro**")
+        st_echarts(ge.ponte_mrr(mov["mrr_inicio"].iloc[0], mov["novo"].sum(), mov["expansao"].sum(),
+                                mov["contracao"].sum(), mov["churn"].sum(), mov["mrr"].iloc[-1]),
+                   height="300px", key="ponte_mrr")
 
     col1, col2 = st.columns([1.3, 1])
     with col1:
@@ -442,12 +448,18 @@ with aba_adocao:
     col1, col2 = st.columns(2)
     with col1:
         with st.container(border=True):
-            st.markdown("**Contas ativas por nº de funcionalidades adotadas**")
-            fa = ult["features_adotadas"].value_counts().reindex(range(1, 9), fill_value=0)
-            fig = go.Figure(go.Bar(x=fa.index, y=fa.values, marker_color=AZUL,
-                                   hovertemplate="%{x} funcionalidades: %{y} contas<extra></extra>"))
-            fig.update_xaxes(dtick=1, title="funcionalidades adotadas (de 8)")
-            st.plotly_chart(estilo(fig, 280, legenda=False), width="stretch")
+            st.markdown("**Jornada dos clientes que entraram em 2026**")
+            ult_cli = ult.set_index("cliente_id")
+            hs_atual_cli = clientes.set_index("cliente_id")["health_score"]
+            etapa1 = novos
+            etapa2 = etapa1[etapa1["data_onboarding_concluido"] <= pd.Timestamp("2026-12-31")]
+            etapa3 = etapa2[etapa2["ativado_em_14_dias"]]
+            etapa4 = etapa3[etapa3["cliente_id"].map(ult_cli["features_adotadas"]).fillna(0) >= 4]
+            etapa5 = etapa4[etapa4["cliente_id"].map(hs_atual_cli).fillna(0) >= 70]
+            etapas = [("Assinaram", len(etapa1)), ("Concluíram o onboarding", len(etapa2)),
+                      ("Ativados em 14 dias", len(etapa3)), ("Usam 4+ funcionalidades", len(etapa4)),
+                      ("Saudáveis hoje", len(etapa5))]
+            st_echarts(ge.funil_onboarding(etapas), height="280px", key="funil_onboarding")
     with col2:
         with st.container(border=True):
             st.markdown("**Reservas criadas na plataforma por mês**")
@@ -470,7 +482,13 @@ with aba_voc:
                 help=f"SLA de 1ª resposta: Alta 1h · Média 4h · Baixa 8h. Mediana de 1ª resposta no Q4: "
                      f"{fmt_num(tmr_q4, 1)} h.")
 
-    col1, col2 = st.columns(2)
+    col0, col1, col2 = st.columns([0.8, 1.1, 1.1])
+    with col0:
+        with st.container(border=True):
+            st.markdown("**NPS do 4º trimestre**")
+            st_echarts(ge.velocimetro_nps(nps_q4 if not pd.isna(nps_q4) else 0, "NPS Q4"), height="250px",
+                       key="gauge_nps")
+            st.caption("Abaixo de 0: crítico · 0 a 50: bom · acima de 50: excelente")
     with col1:
         with st.container(border=True):
             st.markdown("**NPS por trimestre: composição das respostas**")
@@ -558,6 +576,11 @@ with aba_carteira:
     opp = cart[cart["oportunidade_expansao"]]
     c[3].metric("⬆️ Oportunidades de expansão", f"{len(opp)} contas", "health ≥ 75 e uso ≥ 85% das licenças",
                 delta_color="off", delta_arrow="off", border=True)
+
+    with st.container(border=True):
+        st.markdown("**Mapa da carteira: MRR por conta, agrupado por segmento (cor = risco de churn)**")
+        st_echarts(ge.treemap_carteira(cart), height="380px", key="treemap_carteira")
+        st.caption("🟢 risco baixo · 🟡 risco médio · 🔴 risco alto. Passe o mouse numa conta para ver MRR, health e CSM.")
 
     filtro_risco = st.segmented_control("Mostrar contas com risco", ["Alto", "Médio", "Baixo"],
                                         selection_mode="multi", default=["Alto", "Médio"])
