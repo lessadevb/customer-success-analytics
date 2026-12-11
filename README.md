@@ -2,7 +2,7 @@
 
 [![Abrir no Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://customer-success-analyticsgit-chdsuuu5dh3saywmrqq6gv.streamlit.app/)
 
-**🔗 Veja a dashboard ao vivo: [customer-success-analyticsgit-chdsuuu5dh3saywmrqq6gv.streamlit.app](https://customer-success-analyticsgit-chdsuuu5dh3saywmrqq6gv.streamlit.app/)**
+**🔗 [Veja a dashboard funcionando ao vivo](https://customer-success-analyticsgit-chdsuuu5dh3saywmrqq6gv.streamlit.app/)**
 
 Dashboard interativa de **Customer Success** feita em **Python, Streamlit, Plotly e Apache ECharts** (via [streamlit-echarts](https://github.com/andfanilo/streamlit-echarts)). Ela acompanha a saúde de uma carteira de **100 clientes** de uma plataforma SaaS B2B para agências de turismo ao longo de 2026.
 
